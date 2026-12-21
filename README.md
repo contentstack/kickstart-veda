@@ -121,6 +121,30 @@ Contentstack Live Preview enables real-time content editing without page refresh
 
 To use: Open any entry in Contentstack → Click Live Preview → Edit and see changes instantly!
 
+## Edit content from the Vercel Toolbar
+
+Team members can change text on the live site from the [Vercel Toolbar](https://vercel.com/docs/vercel-toolbar), without opening Contentstack. Two ways:
+
+**Comment on it.** Highlight the text (or click it to pin a comment) and write:
+
+```
+@contentstack up The new text
+@contentstack make this shorter and more playful
+```
+
+A cron (`vercel.json`) runs `app/api/contentstack/comments-bot` every minute. It reads the project's unresolved comment threads through Vercel's Threads API, maps the pinned element to the entry field through its `data-cslp` tag (falling back to matching the text against the entry data), updates and publishes the entry through the [Content Management API](https://www.contentstack.com/docs/developers/apis/content-management-api), and revalidates the page. With `up <text>` the text is used as written; any other instruction is sent to a model through [AI Gateway](https://vercel.com/docs/ai-gateway) (authenticated with the deployment's OIDC token) to write the replacement. The bot reacts with eyes when it picks the comment up, posts an "On it" reply that it edits in place with the before/after result and a check mark, and leaves the thread open so you can keep iterating. Vercel authenticates commenters, so editors need no key.
+
+**Toolbar command.** Select text, open the toolbar menu, run **Contentstack: update selected text** (alias `@contentstack`), and type the new text. The first run asks for `CONTENTSTACK_EDIT_SECRET`, which it keeps in the browser.
+
+Setup:
+
+1. In Contentstack, Settings > Tokens, create a **Management Token** with write and publish access to your environment.
+2. Create a [Vercel access token](https://vercel.com/account/settings/tokens) scoped to the team that owns the project.
+3. Add the variables listed under "Edit content" in `.env.example` to the Vercel project (`CONTENTSTACK_MANAGEMENT_TOKEN`, `CONTENTSTACK_EDIT_SECRET`, `VERCEL_API_TOKEN`, `VERCEL_TEAM_ID`, `VERCEL_PROJECT_ID`, `CRON_SECRET`) and redeploy. Vercel runs crons every minute on Pro and Enterprise plans; on Hobby, once a day.
+4. In the Vercel project, Settings > General > Vercel Toolbar, turn **Production Deployments** on.
+
+Because of this feature, `data-cslp` tags are added to entries in every mode, not only in preview. Code: `app/api/contentstack/comments-bot/route.ts`, `app/api/contentstack/update-text/route.ts`, `components/ContentstackEditCommand.tsx`, `lib/content-edit.ts`, `lib/management.ts`, `lib/vercel-comments.ts`.
+
 ## Technical Highlights
 
 - **Dynamic Components**: `ComponentsRenderer` maps Contentstack modular blocks to React components

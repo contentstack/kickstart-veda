@@ -61,9 +61,10 @@ export async function getPage(url: string): Promise<Page> {
   if (result.entries) {
     const entry = result.entries[0]
 
-    if (isPreview) {
-      contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'page', true);
-    }
+    // Fields are always tagged with data-cslp: Live Preview uses the tags in preview
+    // mode, and the Vercel Toolbar comments bot (app/api/contentstack/comments-bot)
+    // uses them in production to map a comment to the entry field.
+    contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'page', true);
 
     return entry
   }
@@ -90,20 +91,16 @@ export async function getHeader(): Promise<MegaMenu> {
   ])
 
   if (header && header.entries && header.entries.length > 0) {
-    if (process.env.NEXT_PUBLIC_CONTENTSTACK_PREVIEW === 'true') {
-      contentstack.Utils.addEditableTags(header.entries[0] as EmbeddedItem, 'header', true);
-    }
+    contentstack.Utils.addEditableTags(header.entries[0] as EmbeddedItem, 'header', true);
   }
   else {
     throw new Error("Header not found");
   }
 
   if (productLines) {
-    if (process.env.NEXT_PUBLIC_CONTENTSTACK_PREVIEW === 'true') {
-      productLines.entries?.map((productLine) => {
-        contentstack.Utils.addEditableTags(productLine as EmbeddedItem, 'product_line', true);
-      });
-    }
+    productLines.entries?.forEach((productLine) => {
+      contentstack.Utils.addEditableTags(productLine as EmbeddedItem, 'product_line', true);
+    });
   }
 
   else {
@@ -132,9 +129,7 @@ export async function getCategory(url: string): Promise<Category> {
   if (result.entries) {
     const entry = result.entries[0] as Category
 
-    if (process.env.NEXT_PUBLIC_CONTENTSTACK_PREVIEW === 'true') {
-      contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'category', true);
-    }
+    contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'category', true);
 
     return entry
   }
@@ -159,9 +154,7 @@ export async function getProduct(url: string): Promise<Product> {
   if (result.entries) {
     const entry = result.entries[0] as Product
 
-    if (process.env.NEXT_PUBLIC_CONTENTSTACK_PREVIEW === 'true') {
-      contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'product', true);
-    }
+    contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'product', true);
 
     return entry
   }
@@ -186,9 +179,7 @@ export async function getProductLine(url: string): Promise<ProductLine> {
   if (result.entries) {
     const entry = result.entries[0] as ProductLine
 
-    if (process.env.NEXT_PUBLIC_CONTENTSTACK_PREVIEW === 'true') {
-      contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'product_line', true);
-    }
+    contentstack.Utils.addEditableTags(entry as EmbeddedItem, 'product_line', true);
 
     return entry
   }
